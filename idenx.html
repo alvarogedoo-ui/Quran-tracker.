@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متتبع ختمات القرآن الكريم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a2624;
+    --bg-2: #0d302d;
+    --card: #113a36;
+    --card-hover: #164843;
+    --line: rgba(201,162,75,0.22);
+    --gold: #c9a24b;
+    --gold-light: #e6c878;
+    --ivory: #efe7d6;
+    --muted: #8fada6;
+    --success: #5cad7c;
+    --success-dim: rgba(92,173,124,0.18);
+    --danger: #c06a4e;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(201,162,75,0.09), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(92,173,124,0.06), transparent 55%),
+      var(--bg);
+    color: var(--ivory);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+  }
+
+  .wrap{ max-width: 1180px; margin: 0 auto; }
+
+  /* ===== Header ===== */
+  header{
+    text-align:center;
+    padding: 18px 10px 30px;
+    position: relative;
+  }
+  .credit{
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: var(--gold-light);
+    font-weight: 500;
+    margin-bottom: 4px;
+    opacity: 0.9;
+  }
+  .dua{
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  h1{
+    font-family:'Amiri', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 700;
+    color: var(--ivory);
+    margin: 0 0 6px;
+  }
+  .sub{
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  /* ===== Medallion / stats ===== */
+  .stats{
+    display:flex;
+    flex-wrap: wrap;
+    align-items:center;
+    justify-content:center;
+    gap: 34px;
+    margin: 34px 0 40px;
+  }
+  .medallion{
+    position: relative;
+    width: 168px; height: 168px;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction: column;
+  }
+  .medallion .star-bg{
+    position:absolute; inset:0;
+    font-size: 168px;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    line-height:1;
+    opacity:0.55;
+    animation: spin 90s linear infinite;
+  }
+  .medallion .star-bg2{
+    position:absolute; inset:0;
+    font-size: 130px;
+    color: var(--gold);
+    opacity: 0.10;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1;
+  }
+  @keyframes spin{ from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  .medallion .num{
+    font-size: 46px;
+    font-weight: 900;
+    color: var(--gold-light);
+    z-index:1;
+    line-height:1;
+  }
+  .medallion .label{
+    z-index:1;
+    font-size: 12.5px;
+    color: var(--ivory);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .mini-stats{
+    display:flex; gap: 22px; flex-wrap: wrap; justify-content:center;
+  }
+  .mini-stat{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 22px;
+    text-align:center;
+    min-width: 130px;
+  }
+  .mini-stat .n{ font-size: 26px; font-weight:900; color: var(--ivory); }
+  .mini-stat .l{ font-size: 12px; color: var(--muted); margin-top:4px; }
+
+  /* ===== Grid ===== */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px 14px;
+    transition: background .2s, transform .15s, border-color .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card.complete-glow{ border-color: rgba(201,162,75,0.55); }
+  .card:hover{ background: var(--card-hover); }
+
+  .card-top{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    margin-bottom: 12px;
+  }
+  .juz-num{
+    font-family:'Amiri', serif;
+    font-size: 13px;
+    color: var(--gold-light);
+    font-weight: 700;
+    opacity: 0.9;
+  }
+  .juz-name{
+    font-family:'Amiri', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ivory);
+    margin-top: 2px;
+  }
+  .count-badge{
+    display:flex; align-items:center; gap:6px;
+    background: rgba(201,162,75,0.12);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .count-badge .cnum{ font-weight:900; color: var(--gold-light); font-size: 14px; }
+  .count-badge .clabel{ font-size: 10.5px; color: var(--muted); }
+
+  .quarters{
+    display:flex;
+    justify-content: space-between;
+    gap: 5px;
+    margin: 10px 0 12px;
+  }
+  .q-btn{
+    flex:1;
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    font-size: 15px;
+    color: rgba(239,231,214,0.28);
+    transition: all .15s;
+    user-select:none;
+  }
+  .q-btn:hover{ border-color: var(--gold); transform: translateY(-1px); }
+  .q-btn.on{
+    color: var(--gold-light);
+    background: var(--success-dim);
+    border-color: var(--success);
+  }
+  .q-num{
+    position:absolute;
+    bottom: 1px; font-size:8px; opacity:0.6;
+  }
+
+  .card-actions{
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .btn{
+    border:none; cursor:pointer; border-radius: 9px;
+    font-family:'Tajawal',sans-serif; font-weight: 700;
+    font-size: 12.5px;
+    padding: 8px 12px;
+    transition: transform .12s, opacity .15s;
+  }
+  .btn:active{ transform: scale(0.96); }
+  .btn-complete{
+    background: var(--gold);
+    color: #14201c;
+    flex: 1;
+  }
+  .btn-complete:hover{ background: var(--gold-light); }
+  .btn-reset{
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .btn-reset:hover{ color: var(--danger); border-color: var(--danger); }
+  .btn-undo{
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+  }
+  .btn-undo:hover{ color: var(--danger); border-color: var(--danger); }
+  .btn-undo:disabled{ opacity: 0.35; cursor: default; }
+  .btn-undo:disabled:hover{ color: var(--muted); border-color: var(--line); }
+
+  .progress-fraction{
+    font-size: 11px; color: var(--muted); text-align:left; margin-top: 6px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top: 46px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.9;
+  }
+  footer .name{ color: var(--gold-light); font-weight:700; }
+
+  .toast{
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--gold);
+    color: #14201c;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  .status-line{
+    text-align:center;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    min-height: 16px;
+  }
+
+  @media (max-width: 480px){
+    .medallion{ width: 140px; height:140px; }
+    .medallion .star-bg{ font-size:140px; }
+    .medallion .star-bg2{ font-size:108px; }
+    .medallion .num{ font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="credit">Created by Dr GEDDO3 💀 🦷</div>
+    <div class="dua">لا تنسونا من دعائكم</div>
+    <h1>متتبع ختمات القرآن الكريم</h1>
+    <div class="sub">تتبّع إنجازك جزءًا بعد جزء، ربعًا بعد ربع</div>
+  </header>
+
+  <div id="statusLine" class="status-line">جارِ تحميل بياناتك…</div>
+
+  <div class="stats">
+    <div class="medallion">
+      <div class="star-bg">۞</div>
+      <div class="star-bg2">۞</div>
+      <div class="num" id="khatmaCount">٠</div>
+      <div class="label">ختمة كاملة</div>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <div class="n" id="totalCompletions">٠</div>
+        <div class="l">إجمالي مرات إتمام الأجزاء</div>
+      </div>
+      <div class="mini-stat">
+        <div class="n" id="juzInProgress">٠</div>
+        <div class="l">أجزاء قيد الإنجاز حاليًا</div>
+      </div>
+      <div class="mini-stat">
+        <div class="n" id="juzUntouched">٣٠</div>
+        <div class="l">أجزاء لم تبدأ بعد</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <div>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</div>
+    <div class="name">Created by Dr GEDDO3 💀 🦷 — لا تنسونا من دعائكم</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const JUZ_NAMES = [
+  "جزء الم",
+  "جزء سيقول",
+  "جزء تلك الرسل",
+  "جزء لن تنالوا",
+  "جزء والمحصنات",
+  "جزء لا يحب الله",
+  "جزء وإذا سمعوا",
+  "جزء ولو أننا",
+  "جزء قال الملأ",
+  "جزء واعلموا",
+  "جزء يعتذرون",
+  "جزء وما من دابة",
+  "جزء وما أبرئ",
+  "جزء ربما",
+  "جزء سبحان الذي",
+  "جزء قال ألم",
+  "جزء اقترب للناس",
+  "جزء قد أفلح",
+  "جزء وقال الذين",
+  "جزء أمن خلق",
+  "جزء اتل ما أوحي",
+  "جزء ومن يقنت",
+  "جزء وما لي",
+  "جزء فمن أظلم",
+  "جزء إليه يرد",
+  "جزء حم",
+  "جزء قال فما خطبكم",
+  "جزء قد سمع",
+  "جزء تبارك",
+  "جزء عم"
+];
+
+const ARABIC_ORDINALS = [
+  "الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
+  "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
+  "الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"
+];
+
+const STORAGE_KEY = "quran-juz-progress-v1";
+const grid = document.getElementById('grid');
+const toastEl = document.getElementById('toast');
+const statusLine = document.getElementById('statusLine');
+
+function toArabicDigits(n){
+  const map = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  return String(n).split('').map(d => map[+d] !== undefined ? map[+d] : d).join('');
+}
+
+function defaultData(){
+  return Array.from({length:30}, () => ({ count: 0, quarters: [false,false,false,false,false,false,false,false] }));
+}
+
+let data = defaultData();
+let saveTimer = null;
+
+async function loadData(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      if(Array.isArray(parsed) && parsed.length === 30){
+        data = parsed;
+      }
+    }
+    statusLine.textContent = '';
+  }catch(e){
+    statusLine.textContent = 'بدأنا تتبعًا جديدًا (لا توجد بيانات محفوظة سابقًا)';
+    setTimeout(()=>{ statusLine.textContent=''; }, 2500);
+  }
+  render();
+}
+
+function saveData(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(data), false);
+    }catch(e){
+      statusLine.textContent = 'تعذّر الحفظ، سيُعاد المحاولة…';
+    }
+  }, 250);
+}
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toastEl.classList.remove('show'), 2200);
+}
+
+function toggleQuarter(juzIndex, qIndex){
+  const j = data[juzIndex];
+  j.quarters[qIndex] = !j.quarters[qIndex];
+  if(j.quarters.every(q => q)){
+    j.count += 1;
+    j.quarters = [false,false,false,false,false,false,false,false];
+    showToast(`تم ختم الجزء ${ARABIC_ORDINALS[juzIndex]} (${toArabicDigits(j.count)} مرة) 🌙`);
+  }
+  saveData();
+  render();
+}
+
+function completeManually(juzIndex){
+  const j = data[juzIndex];
+  j.count += 1;
+  j.quarters = [false,false,false,false,false,false,false,false];
+  saveData();
+  render();
+  showToast(`سُجّل إتمام الجزء ${ARABIC_ORDINALS[juzIndex]} (${toArabicDigits(j.count)} مرة) 🌙`);
+}
+
+function undoCount(juzIndex){
+  const j = data[juzIndex];
+  if(j.count <= 0) return;
+  j.count -= 1;
+  saveData();
+  render();
+  showToast(`تم التراجع عن ختمة الجزء ${ARABIC_ORDINALS[juzIndex]} (أصبح ${toArabicDigits(j.count)}×)`);
+}
+
+function resetQuarters(juzIndex){
+  data[juzIndex].quarters = [false,false,false,false,false,false,false,false];
+  saveData();
+  render();
+}
+
+function render(){
+  grid.innerHTML = '';
+
+  const counts = data.map(j => j.count);
+  const khatmat = Math.min(...counts);
+  const totalCompletions = counts.reduce((a,b)=>a+b, 0);
+  const inProgress = data.filter(j => j.quarters.some(q=>q) && j.count === Math.min(...counts) ? j.quarters.some(q=>q) : j.quarters.some(q=>q)).length;
+  const untouched = data.filter(j => j.count === 0 && j.quarters.every(q=>!q)).length;
+
+  document.getElementById('khatmaCount').textContent = toArabicDigits(khatmat);
+  document.getElementById('totalCompletions').textContent = toArabicDigits(totalCompletions);
+  document.getElementById('juzInProgress').textContent = toArabicDigits(data.filter(j => j.quarters.some(q=>q)).length);
+  document.getElementById('juzUntouched').textContent = toArabicDigits(untouched);
+
+  data.forEach((j, i) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (j.count > 0 ? ' complete-glow' : '');
+
+    const filled = j.quarters.filter(Boolean).length;
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="juz-num">الجزء ${ARABIC_ORDINALS[i]}</div>
+          <div class="juz-name">${JUZ_NAMES[i]}</div>
+        </div>
+        <div class="count-badge">
+          <span class="cnum">${toArabicDigits(j.count)}×</span>
+          <span class="clabel">إتمام</span>
+        </div>
+      </div>
+      <div class="quarters" data-idx="${i}"></div>
+      <div class="progress-fraction">${toArabicDigits(filled)} / ٨ أرباع في هذه الدورة</div>
+      <div class="card-actions">
+        <button class="btn btn-complete" data-action="complete" data-idx="${i}">تسجيل ختمة الجزء</button>
+        <button class="btn btn-undo" data-action="undo" data-idx="${i}" title="تراجع عن آخر ختمة بالخطأ" ${j.count === 0 ? 'disabled' : ''}>تراجع عن ختمة −١</button>
+        <button class="btn btn-reset" data-action="reset" data-idx="${i}" title="تصفير الأرباع">↺</button>
+      </div>
+    `;
+
+    const qWrap = card.querySelector('.quarters');
+    j.quarters.forEach((on, qi) => {
+      const b = document.createElement('div');
+      b.className = 'q-btn' + (on ? ' on' : '');
+      b.textContent = '۞';
+      b.title = `الربع ${toArabicDigits(qi+1)}`;
+      b.addEventListener('click', () => toggleQuarter(i, qi));
+      qWrap.appendChild(b);
+    });
+
+    card.querySelector('[data-action="complete"]').addEventListener('click', () => completeManually(i));
+    card.querySelector('[data-action="undo"]').addEventListener('click', () => undoCount(i));
+    card.querySelector('[data-action="reset"]').addEventListener('click', () => resetQuarters(i));
+
+    grid.appendChild(card);
+  });
+}
+
+loadData();
+</script>
+</body>
+</html>
